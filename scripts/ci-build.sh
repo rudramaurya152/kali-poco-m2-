@@ -113,6 +113,11 @@ if [ "${APPLY_EXTRA_WIFI_DRIVERS}" = "true" ]; then
   done
 fi
 
+# Fix out-of-tree dtc include path in shiva.dts
+if [ -f "${KDIR}/arch/arm64/boot/dts/mediatek/shiva.dts" ]; then
+  sed -i 's|#include <lancelot/cust.dtsi>|#include "lancelot/cust.dtsi"|g' "${KDIR}/arch/arm64/boot/dts/mediatek/shiva.dts"
+fi
+
 echo "=== [4/6] Configuring kernel (${DEFCONFIG} + nethunter_shiva.fragment) ==="
 cd "${KDIR}"
 make O="${OUT_DIR}" ARCH=arm64 "${DEFCONFIG}"
