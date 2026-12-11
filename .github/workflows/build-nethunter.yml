@@ -1,0 +1,59 @@
+name: Build NetHunter Kernel (POCO M2 / shiva)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_repo:
+        description: 'Kernel source Git repository URL'
+        required: true
+        default: 'https://github.com/Redmi-MT6768/android_kernel_xiaomi_mt6768.git'
+      kernel_branch:
+        description: 'Kernel source branch'
+        required: true
+        default: 'twelve'
+      defconfig:
+        description: 'Kernel defconfig name'
+        required: true
+        default: 'shiva_defconfig'
+      localversion:
+        description: 'Kernel LOCALVERSION suffix'
+        required: true
+        default: '-NetHunter-shiva'
+      apply_extra_wifi_drivers:
+        description: 'Apply extra USB Wi-Fi driver patches (rtl8188eus, rtl88xxau)'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl device-tree-compiler \
+            fakeroot flex git libncurses-dev libssl-dev lz4 \
+            python3 python-is-python3 unzip xz-utils zip
+
+      - name: Build NetHunter kernel
+        env:
+          KERNEL_REPO: ${{ inputs.kernel_repo }}
+          KERNEL_BRANCH: ${{ inputs.kernel_branch }}
+          DEFCONFIG: ${{ inputs.defconfig }}
+          LOCALVERSION: ${{ inputs.localversion }}
+          APPLY_EXTRA_WIFI_DRIVERS: ${{ inputs.apply_extra_wifi_drivers }}
+        run: |
+          sed -i 's/\r$//' scripts/ci-build.sh
+          chmod +x scripts/ci-build.sh
+          bash scripts/ci-build.sh
+
+      - name: Upload flashable kernel zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetHunter-Kernel-shiva
+          path: output/*.zip

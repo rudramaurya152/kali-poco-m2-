@@ -1,0 +1,11 @@
+kernel_source/
+nh-builder/
+kali-nethunter-kernel-builder/
+toolchains/
+modules_out/
+anykernel_stage/
+nethunter_stage/
+output/
+out/
+*.zip
+*.tar.xz
